@@ -31,6 +31,7 @@ jobs:
           fi
           mkdir site
           cp index.html app.mjs research.mjs style.css data.json site
+          python scripts/build_results.py site
           python scripts/build_research.py --output site/research-data
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v5

@@ -18,6 +18,10 @@ python -m http.server 8000
 
 Deploy using the included Pages workflow. The build refreshes the official sources, with a checked snapshot available if the source is temporarily unavailable.
 
+## Published institution histories
+
+[Federal ATIP request statistics by institution](https://coolcode.ca/atipmetrics/records/) includes year-by-year tables for IRCC, CBSA and the RCMP. Each separates Access to Information Act and Privacy Act workloads and links to the published workbooks and interactive profile. The Pages build regenerates these pages and their sitemap from the deployed `data.json`, including when it uses the checked-in snapshot after a failed refresh. To build them offline, copy the snapshot to a clean site directory and run `python3 scripts/build_results.py site`.
+
 ## Institution research workspace
 
 Select a reporting institution to open the research workspace below its annual workload. Filter both publication registers by topic or reference number and by the selected April–March fiscal year or all available dates. The summaries use completion months. Briefing titles use dates received. Privacy Act workload statistics are separate from these public disclosure registers. Each result links to the official record and the corresponding CoolCode explorer. Save up to 30 citations per institution in browser storage. Edit, copy, or download one request draft before opening the federal request portal.
