@@ -48,6 +48,8 @@ function syncHash() {
   if (state.selected) params.set('institution', state.selected);
   if (sort.value !== 'received') params.set('sort', sort.value);
   if (scope.value !== 'all') params.set('scope', scope.value);
+  if (get('trace').value) params.set('trace',get('trace').value);
+  if (get('view').value !== 'flow') params.set('view',get('view').value);
   history.replaceState(null, '', '#' + params.toString());
 }
 
@@ -85,6 +87,108 @@ function matches() {
   return records.sort((a, b) => (metric(b) ?? -1) - (metric(a) ?? -1) || a[0].localeCompare(b[0]));
 }
 
+function bar(label, value, max, text, alternate=false) {
+  const line=cell('div','');
+  line.className='plot-row';
+  const track=cell('div',''), fill=cell('div','');
+  track.className='track';
+  track.setAttribute('aria-hidden','true');
+  fill.className=alternate?'fill alternate':'fill';
+  fill.style.width=(Number.isFinite(value) && max>0 ? 100*value/max : 0)+'%';
+  track.append(fill);
+  line.append(label,cell('strong',text),track);
+  return line;
+}
+
+function drawRanking(rows) {
+  const trace=get('trace'), previous=trace.value || initial.get('trace') || initial.get('institution');
+  get('visuals').hidden=!rows.length;
+  trace.replaceChildren(...rows.map(r=>r[0]).sort((a,b)=>a.localeCompare(b)).map(n=>new Option(n,n)));
+  if(!rows.length) return;
+  trace.value=rows.some(r=>r[0]===previous) ? previous : rows[0][0];
+  const position=state.data.keys.indexOf(sort.value)+1;
+  const value=r=>position ? r[position] : rate(r[6],r[3]);
+  const ranked=rows.filter(r=>Number.isFinite(value(r))).slice(0,8);
+  const max=position ? value(ranked[0] || []) : 1;
+  get('rank-title').textContent=sort.selectedOptions[0].text+' · '+year.value;
+  get('ranking').replaceChildren(...ranked.map(r=>{
+    const button=cell('button',r[0]);
+    button.type='button'; button.className='link';
+    button.onclick=()=>{
+      trace.value=r[0];
+      drawTrend(); syncHash();
+      trace.focus({preventScroll:true}); trace.scrollIntoView({block:'nearest'});
+    };
+    return bar(button,value(r),max,position ? count(value(r)) : fmtRate(r[6],r[3])+' of '+count(r[3])+' closed');
+  }));
+  get('ranking').append(cell('p',ranked.length ? 'Showing up to eight institutions with reported values. Change Order by above to rank another measure.' : 'No values available for this measure.'));
+  drawTrend();
+}
+
+function drawTrend() {
+  const name=get('trace').value, view=get('view').value;
+  const timeline=Object.entries(state.data.years).sort(([a],[b])=>a.localeCompare(b)).map(([y,acts])=>{
+    const snapshot=acts[law.value];
+    return {y,source:snapshot.source,r:snapshot.rows.find(r=>r[0]===name)};
+  });
+  const columns=view==='flow' ? [['Received',1],['Closed',3]] : [['Carried over',4],['Overdue',5]];
+  const max=Math.max(0,...timeline.flatMap(({r})=>columns.map(([,i])=>r?.[i]??0)));
+  const chosen=timeline.find(t=>t.y===year.value)?.r;
+  let reading='No report for this year.';
+  if(chosen) {
+    reading=names[law.value]+' Act · '+year.value+'. ';
+    if(view==='flow') {
+      const [received,closed]=[chosen[1],chosen[3]];
+      reading+=Number.isFinite(received)&&Number.isFinite(closed)
+        ? (received===closed ? 'The institution received and closed equal numbers of requests.' :
+          'The institution '+(received>closed?'received ':'closed ')+count(Math.abs(received-closed))+' more requests than it '+(received>closed?'closed.':'received.'))
+        : 'The comparison is unavailable.';
+    } else if(view==='backlog') {
+      reading+=count(chosen[5])+' overdue among '+count(chosen[4])+' open requests at year-end.';
+    } else {
+      reading+=count(chosen[6])+' of '+count(chosen[3])+' closures met the legislated timeline.';
+    }
+  }
+  get('reading').textContent=reading;
+  get('interpretation').textContent={
+    flow:'Closures can include older requests. A difference between arrivals and closures alone cannot tell you how long a request took.',
+    backlog:'Overdue files are already included in the carried-over total.',
+    timing:'Legal extensions count toward the deadline. The scale runs to 100%. Check the number closed, especially for small institutions.'
+  }[view];
+  get('trend').replaceChildren(...timeline.map(({y,r,source})=>{
+    const group=cell('div',''), link=cell('a',y);
+    link.href=source; link.title='Treasury Board workbook for '+y;
+    group.className='year-block'+(y===year.value?' selected-year':'');
+    group.append(link);
+    if(!r) group.append(cell('p','No report under this name.'));
+    else if(view==='timing') group.append(bar(cell('span',count(r[6])+' of '+count(r[3])+' closed'),rate(r[6],r[3]),1,fmtRate(r[6],r[3])));
+    else columns.forEach(([label,i],index)=>group.append(bar(cell('span',label),r[i],max,count(r[i]),index===1)));
+    return group;
+  }));
+  for(const button of get('ranking').querySelectorAll('button')) button.setAttribute('aria-pressed',String(button.textContent===name));
+}
+
+get('jump-table').onclick=e=>{
+  e.preventDefault();
+  get('results').scrollIntoView();
+  get('export').focus({preventScroll:true});
+};
+for(const id of ['trace','view']) get(id).onchange=()=>{drawTrend();syncHash();};
+get('open-profile').onclick=()=>{
+  state.selected=get('trace').value;
+  profile(true); syncHash();
+};
+for(const example of ['backlog','volume']) get(example+'-example').onclick=()=>{
+  const backlog=example==='backlog';
+  search.value='';
+  sort.value=backlog?'overdue':'received';
+  scope.value=backlog?'exclude-ircc':'all';
+  get('view').value=backlog?'backlog':'flow';
+  state.limit=30; render();
+  get('trace').value=matches()[0]?.[0] || '';
+  drawTrend(); syncHash();
+};
+
 function render() {
   if (!state.data) return;
   const snapshot = state.data.years[year.value][law.value];
@@ -113,6 +217,7 @@ function render() {
     });
     return row([button, ...values(record)]);
   }));
+  drawRanking(rows);
   get('more').hidden = rows.length <= state.limit;
   get('more').textContent = `Show more institutions (${count(Math.min(rows.length, state.limit))} of ${count(rows.length)} shown)`;
   get('export').disabled = !rows.length;
@@ -168,6 +273,7 @@ try {
   if (initial.get('scope') === 'exclude-ircc') scope.value = 'exclude-ircc';
   search.value = initial.get('q') ?? '';
   const institution = initial.get('institution');
+  if (['flow','backlog','timing'].includes(initial.get('view'))) get('view').value=initial.get('view');
   render();
   if (institution && Object.values(state.data.years).some(data => Object.values(data).some(s => s.rows.some(r => r[0] === institution)))) {
     state.selected = institution;

@@ -48,3 +48,17 @@ tr:last-child td { border:0; }
 #research-editor { margin-top:1rem; }
 #research-editor textarea { display:block; width:100%; margin-top:.35rem; resize:vertical; }
 button:disabled { cursor:default; opacity:.6; }
+.visual-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,4vw,3rem); }
+.visual-grid section {min-width:0}
+.visual-grid select {display:block;width:100%;margin:.25rem 0 .7rem}
+.plot-row {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:.25rem .7rem;margin:.65rem 0;font-variant-numeric:tabular-nums}
+.plot-row button {overflow-wrap:anywhere}
+.plot-row button[aria-pressed=true] {font-weight:800}
+.track {grid-column:1/-1;background:#dfe8ea;height:.65rem;border-radius:3px;overflow:hidden}
+.fill {height:100%;background:#08756c}
+.fill.alternate {background:#ac5423}
+.year-block {border-left:4px solid var(--border);padding:.15rem .7rem;margin-bottom:.65rem}
+.selected-year {border-color:var(--accent)}
+#reading {font-weight:650}
+#visuals .section-head {flex-wrap:wrap}
+@media(max-width:740px){.visual-grid{grid-template-columns:1fr}.plot-row{font-size:.92rem}}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compare federal Access to Information and Privacy Act request volumes, timelines, and outstanding files by institution.">
+  <meta name="description" content="Chart federal Access to Information and Privacy Act workloads by institution. Compare incoming requests, closures, overdue files and annual trends.">
   <title>Federal ATIP Request Statistics and Backlogs · CoolCode</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
@@ -41,6 +41,23 @@
   </form>
   <p id="status" role="status">Loading the official data snapshot…</p>
   <section id="overview" class="cards" aria-label="Overview"></section>
+  <section class="panel" id="visuals" hidden aria-labelledby="visual-title">
+    <div class="section-head"><h2 id="visual-title">Where are requests piling up?</h2><a href="#results" id="jump-table">Go to the table</a></div>
+    <p>Try <button type="button" class="link" id="backlog-example">largest overdue workloads without IRCC</button> or <button type="button" class="link" id="volume-example">all institutions by incoming requests</button>. Select a name in the chart to trace its workload below.</p>
+    <div class="visual-grid">
+      <section><h3 id="rank-title"></h3><div id="ranking"></div></section>
+      <section><h3>Follow one institution</h3>
+        <label for="trace">Institution in the filtered results</label>
+        <select id="trace"></select>
+        <label for="view">What changed each fiscal year?</label>
+        <select id="view"><option value="flow">Requests received and closed</option><option value="backlog">Carried over and overdue</option><option value="timing">Closed within the legislated timeline</option></select>
+        <p id="reading" role="status"></p><div id="trend"></div>
+        <p id="interpretation"></p>
+        <button type="button" id="open-profile">Open both Acts and research this institution</button>
+      </section>
+    </div>
+    <p>Each chart has its own scale. A dash means unavailable. Select a fiscal year in the history to open its Treasury Board workbook. Missing years can reflect a change of name.</p>
+  </section>
   <section class="panel" id="results" hidden>
     <div class="section-head"><h2>Reporting institutions</h2><button type="button" id="export">Export CSV</button></div>
     <p>Select an institution name to compare its history under both Acts.</p>

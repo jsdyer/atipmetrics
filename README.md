@@ -1,10 +1,16 @@
 # ATIP Metrics
 
 <!-- coolcode:guide -->
-Select an institution and keep Access to Information Act and Privacy Act results separate when comparing years. Use its research workspace to collect public disclosure citations and edit a request draft; a missing publisher match does not prove that no relevant records exist.
+Try the overdue workload example without IRCC. Select a name in the ranking to chart incoming requests and closures, year-end carryovers or the share closed within the legal timeline. Open its profile to compare both Acts and collect public disclosure citations for a request draft.
 <!-- /coolcode:guide -->
 
 Compare federal institutions' reported Access to Information Act and Privacy Act request volumes, closures, timelines, and carryovers. The two laws stay separate and each institution page displays the available years. The table is searchable, sortable, linkable, and exportable as CSV.
+
+## Visual comparisons
+
+The ranking follows the filters and order above it. The history follows one exact institution name under one Act across all available fiscal years. Both views use the existing snapshot. Count bars share a zero baseline within each chart and rates use a fixed 100% scale. The URL saves the traced institution and measure separately from any open research profile. The example buttons reset the name filter and set the scope, ranking and history view while preserving the selected law and year.
+
+Run `python tests/browser_smoke.py` with Playwright and Chromium installed to exercise filters, deep links, the two examples and mobile layout against the local snapshot. Push to main for the existing Pages build. No additional refresh job is required.
 
 ## Data and local preview
 
