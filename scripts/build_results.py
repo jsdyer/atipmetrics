@@ -37,6 +37,7 @@ def write_page(directory, path, heading, description, body):
   <meta name="description" content="{escape(description)}">
   <link rel="canonical" href="{canonical}">
   <link rel="stylesheet" href="{root}style.css">
+  <script defer src="/assets/tool-finder.js" referrerpolicy="no-referrer"></script>
 </head>
 <body>
   <header class="masthead"><a href="https://coolcode.ca/">CoolCode</a><a href="{root}">ATIP Metrics</a></header>
