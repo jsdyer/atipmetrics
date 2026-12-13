@@ -1,7 +1,7 @@
 {
   "id": "atipmetrics",
   "title": "ATIP Metrics",
-  "description": "Compare institutional workloads, find related records and briefing notes, and build a request draft.",
+  "description": "Compare federal access workloads or explore why request volumes changed in Canada and the UK. Search institutions and build a draft.",
   "category": "explorers",
   "tags": [
     "atip",
@@ -15,7 +15,12 @@
     "extensions",
     "statistics",
     "processing",
-    "times"
+    "times",
+    "international FOI",
+    "UK Cabinet Office",
+    "National Archives",
+    "IRCC",
+    "access workload"
   ],
   "icon": "activity",
   "url": "/atipmetrics/",
@@ -24,7 +29,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Treasury Board workbooks report access and privacy requests by institution and fiscal year.",
+    "detail": "Treasury Board workbooks report access and privacy requests by institution and fiscal year. The historical comparison uses UK Cabinet Office annual returns and four Canadian fiscal years.",
     "cadence": "Monthly"
   }
 }

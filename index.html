@@ -9,6 +9,7 @@
   <script type="module" src="./app.mjs?v=charts"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/atipmetrics/">
+  <link rel="stylesheet" href="./explore.css">
 </head>
 <body>
 <header class="masthead">
@@ -21,6 +22,12 @@
     <p>See how many information or privacy requests each institution received, closed or carried over. Choose a fiscal year or find an institution by name.</p>
     <p><a href="./records/">Read annual ATIP statistics for IRCC, CBSA, and the RCMP</a></p>
   </section>
+    <nav id="study-tabs" aria-label="Explore atipmetrics">
+      <a id="local-link" href="./" aria-current="page">Canadian institutions</a>
+      <a id="study-link" href="?view=international">Canada & UK</a>
+    </nav>
+    <div id="study" hidden><p role="status">Opening the historical records…</p></div>
+    <div id="local-panel">
   <form class="panel controls">
     <label>Request type
       <select id="law"><option value="ati">Access to Information Act</option><option value="privacy">Privacy Act</option></select>
@@ -131,7 +138,9 @@
       <li><a id="source" href="https://open.canada.ca/data/en/dataset/236294e1-bc74-486f-ab97-422227bc8832">Selected workbook</a></li>
     </ul>
   </section>
-</main>
+</div>
+    <script type="module" src="./explore.mjs"></script>
+  </main>
 <footer><p><a href="https://coolcode.ca/report/?tool=atipmetrics" referrerpolicy="no-referrer">Report an issue</a></p></footer>
 </body>
 </html>

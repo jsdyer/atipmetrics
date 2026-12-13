@@ -2,6 +2,7 @@
 
 <!-- coolcode:guide -->
 Try the overdue workload example without IRCC. Select a name in the ranking to chart incoming requests and closures, year-end carryovers or the share closed within the legal timeline. Open its profile to compare both Acts and collect public disclosure citations for a request draft.
+Compare **Canada & UK**. Set aside IRCC or the UK National Archives to see how a single office changes the pattern across four reporting years.
 <!-- /coolcode:guide -->
 
 Compare federal institutions' reported Access to Information Act and Privacy Act request volumes, closures, timelines, and carryovers. The two laws stay separate and each institution page displays the available years. The table is searchable, sortable, linkable, and exportable as CSV.
@@ -43,3 +44,9 @@ Public GitHub repositories can have scheduled workflows disabled after 60 days o
 
 This is an interim mitigation, not a scheduling guarantee: GitHub does not document active-workflow renewal as a permanent exemption, and scheduled runs can be delayed or dropped. A scheduler on our own Linux server is the planned independent trigger. The guard does not collect data, create dummy commits, or change source/check timestamps; successful collection and published data freshness still need monitoring.
 <!-- /schedule-reliability -->
+
+## Canada and UK access workloads
+
+[Compare 2021–2024 starts](https://coolcode.ca/atipmetrics/?view=international). Each annual bar divides total requests received into the selected body and all others. No interpolation between agency names. Canada uses April to March Access to Information Act counts only. UK calendar years cover monitored central bodies, including environmental information. Coverage, mandates and request rules differ. Omission of one organization is arithmetic and cannot identify a cause.
+
+The fixed edition preserves these four reporting windows even as the Canadian dashboard advances. Adapted from Treasury Board data under the Open Government Licence – Canada and [Cabinet Office annual data](https://www.gov.uk/government/statistics/freedom-of-information-statistics-annual-2024), © Crown copyright under [OGL v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Each panel links its original workbook or CSV. Run `python scripts/compare.py` with this edition's data.json (or pass the UK CSV path). Adjust YEARS and UK only for reviewed annual editions. Check each source year and department alias, update the control totals, then run `python -m unittest discover -s tests`. The Pages workflow copies the approved comparison intact. It refreshes the regular Canadian dashboard independently.
