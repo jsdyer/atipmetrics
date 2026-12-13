@@ -2,7 +2,7 @@
 
 <!-- coolcode:guide -->
 Try the overdue workload example without IRCC. Select a name in the ranking to chart incoming requests and closures, year-end carryovers or the share closed within the legal timeline. Open its profile to compare both Acts and collect public disclosure citations for a request draft.
-Compare **Canada & UK**. Set aside IRCC or the UK National Archives to see how a single office changes the pattern across four reporting years.
+Compare Canada & UK. Set aside IRCC or the UK National Archives to see how a single office changes the pattern across four reporting years.
 <!-- /coolcode:guide -->
 
 Compare federal institutions' reported Access to Information Act and Privacy Act request volumes, closures, timelines, and carryovers. The two laws stay separate and each institution page displays the available years. The table is searchable, sortable, linkable, and exportable as CSV.
