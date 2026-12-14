@@ -1,7 +1,7 @@
 # ATIP Metrics
 
 <!-- coolcode:guide -->
-Try the overdue workload example without IRCC. Select a name in the ranking to chart incoming requests and closures, year-end carryovers or the share closed within the legal timeline. Open its profile to compare both Acts and collect public disclosure citations for a request draft.
+Select “Check year-end totals” to compare the reported carryover with open requests plus receipts minus closures. Try Canada Revenue Agency in 2024–25 and compare its opening count with the previous close. Open its profile to compare both Acts and collect public disclosure citations for a request draft.
 Compare Canada & UK. Set aside IRCC or the UK National Archives to see how a single office changes the pattern across four reporting years.
 <!-- /coolcode:guide -->
 
@@ -12,6 +12,12 @@ Compare federal institutions' reported Access to Information Act and Privacy Act
 The ranking follows the filters and order above it. The history follows one exact institution name under one Act across all available fiscal years. Both views use the existing snapshot. Count bars share a zero baseline within each chart and rates use a fixed 100% scale. The URL saves the traced institution and measure separately from any open research profile. The example buttons reset the name filter and set the scope, ranking and history view while preserving the selected law and year.
 
 Run `python tests/browser_smoke.py` with Playwright and Chromium installed to exercise filters, deep links, the two examples and mobile layout against the local snapshot. Push to main for the existing Pages build. No additional refresh job is required.
+
+## Checking reported balances
+
+[CRA access requests in 2024–25](https://coolcode.ca/atipmetrics/#law=ati&year=2024-25&trace=Canada+Revenue+Agency&check=1) reconcile at 1,068 + 2,207 − 2,155 = 1,120. The previous closing count of 1,066 is a separate comparison (+2 at opening). [IRCC](https://coolcode.ca/atipmetrics/#law=ati&year=2024-25&trace=Immigration+Refugees+and+Citizenship+Canada&check=1) reported 41,521 carried over against 41,510 calculated (+11).
+
+The review list includes only institutions in the current selection with a nonzero difference. Each check uses the opening workload reported for that year. Cross-year comparisons require the exact institution name, the same Act and the immediately preceding fiscal year. Missing counts stay unavailable. The CSV adds calculated carryover, reported minus calculated, prior carryover and opening minus prior carryover. The figures cannot explain a difference. All charts and totals retain the published values.
 
 ## Data and local preview
 

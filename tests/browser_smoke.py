@@ -1,6 +1,8 @@
 """Exercise published chart behaviour against the local snapshot."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import csv
+import json
 import os
 from pathlib import Path
 from threading import Thread
@@ -41,6 +43,60 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         assert page.locator("#visuals").is_visible()
         page.click("#open-profile")
         assert page.inner_text("#institution") == page.input_value("#trace")
+        page.goto("about:blank")
+        base = f"http://127.0.0.1:{server.server_port}/"
+        page.goto(base + "#law=ati&year=2024-25&institution=Canada+Revenue+Agency")
+        page.wait_for_selector("#balance")
+        assert page.inner_text("#equation") == "1,068 + 2,207 − 2,155 = 1,120"
+        assert "1,120" in page.inner_text("#reported") and "matches" in page.inner_text("#reported")
+        assert "1,066" in page.inner_text("#prior-close") and "+2" in page.inner_text("#prior-close")
+        assert page.locator("#balance-links a[href$='.xlsx']").count() == 2
+        page.click("#jump-check")
+        assert page.evaluate("document.activeElement.id") == "balance"
+        page.click("#review-count")
+        page.locator("#review-list button").filter(has_text="Immigration Refugees").click()
+        assert "41,510" in page.inner_text("#equation")
+        assert "41,521" in page.inner_text("#reported") and "+11" in page.inner_text("#reported")
+        assert "41,521" in page.locator("#rows tr").first.inner_text()
+        page.click("#balance-links a:last-child")
+        share = page.url
+        assert "check=1" in share
+        page.goto("about:blank")
+        page.goto(share)
+        page.wait_for_selector("#balance")
+        assert "+11" in page.inner_text("#reported")
+        with page.expect_download() as export:
+            page.click("#export")
+        with export.value.path().open() as handle:
+            records = {r["Institution"]:r for r in csv.DictReader(handle)}
+        ircc = records["Immigration Refugees and Citizenship Canada"]
+        assert [ircc[k] for k in ["Carried over","Calculated carryover","Reported minus calculated"]] == ["41521","41510","11"]
+        assert records["Canada Revenue Agency"]["Opening minus previous carryover"] == "2"
+        page.select_option("#scope","exclude-ircc")
+        assert "Immigration Refugees" not in page.locator("#review-list").text_content()
+        page.select_option("#trace","Canada Revenue Agency")
+        page.select_option("#law","privacy")
+        assert "2,086 + 10,027 − 10,728 = 1,385" in page.inner_text("#equation")
+        assert "(-2)" in page.inner_text("#prior-close")
+        page.click("#open-profile")
+        page.get_by_role("button",name="Check 2021-22 Access to Information totals").click()
+        assert page.input_value("#law") == "ati"
+        assert "No closing count" in page.inner_text("#prior-close")
+        assert page.locator("#balance-links a[href$='.xlsx']").count() == 1
+        assert page.locator("#review").is_hidden()
+        for width in (320, 1280):
+            page.set_viewport_size({"width": width, "height": 880})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        # An omitted opening figure cannot silently become a zero or last year's close.
+        data = json.loads((root / "data.json").read_text())
+        cra = next(r for r in data["years"]["2024-25"]["ati"]["rows"] if r[0]=="Canada Revenue Agency")
+        cra[2] = None
+        page.route("**/data.json",lambda route: route.fulfill(json=data))
+        page.goto("about:blank")
+        page.goto(base + "#law=ati&year=2024-25&trace=Canada+Revenue+Agency")
+        page.wait_for_selector("#balance")
+        assert "missing" in page.inner_text("#equation")
+        assert "1,120" in page.inner_text("#reported") and "unavailable" in page.inner_text("#prior-close")
         assert not errors, errors
         browser.close()
     server.shutdown()

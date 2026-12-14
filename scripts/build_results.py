@@ -65,9 +65,10 @@ def workload_table(law, entries):
             f"<td>{display_count(value)}</td>"
             for value in (received, previous, closed, carried, overdue)
         )
+        check = urlencode({"law": law, "year": year, "trace": record[0], "check": 1})
         rows.append(
             f'<tr><th scope="row">{display_year(year)}</th>{cells}<td>{rate}</td>'
-            f'<td><a href="{escape(source)}">XLSX</a></td></tr>'
+            f'<td><a href="{escape(source)}">XLSX</a> · <a href="../../#{escape(check)}">Check totals</a></td></tr>'
         )
     return f"""<section class="panel" aria-labelledby="{law}">
       <h2 id="{law}">{LAWS[law]}</h2>

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Chart federal Access to Information and Privacy Act workloads by institution. Compare incoming requests, closures, overdue files and annual trends.">
   <title>Federal ATIP Request Statistics and Backlogs · CoolCode</title>
-  <link rel="stylesheet" href="./style.css?v=charts">
-  <script type="module" src="./app.mjs?v=charts"></script>
+  <link rel="stylesheet" href="./style.css?v=balances">
+  <script type="module" src="./app.mjs?v=balances"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/atipmetrics/">
   <link rel="stylesheet" href="./explore.css">
@@ -49,7 +49,7 @@
   <p id="status" role="status">Loading the official data snapshot…</p>
   <section id="overview" class="cards" aria-label="Overview"></section>
   <section class="panel" id="visuals" hidden aria-labelledby="visual-title">
-    <div class="section-head"><h2 id="visual-title">Where are requests piling up?</h2><a href="#results" id="jump-table">Go to the table</a></div>
+    <div class="section-head"><h2 id="visual-title">Where are requests piling up?</h2><button type="button" class="link" id="jump-check">Check year-end totals</button><a href="#results" id="jump-table">Go to the table</a></div>
     <p>Try <button type="button" class="link" id="backlog-example">largest overdue workloads without IRCC</button> or <button type="button" class="link" id="volume-example">all institutions by incoming requests</button>. Select a name in the chart to trace its workload below.</p>
     <div class="visual-grid">
       <section><h3 id="rank-title"></h3><div id="ranking"></div></section>
@@ -58,7 +58,22 @@
         <select id="trace"></select>
         <label for="view">What changed each fiscal year?</label>
         <select id="view"><option value="flow">Requests received and closed</option><option value="backlog">Carried over and overdue</option><option value="timing">Closed within the legislated timeline</option></select>
-        <p id="reading" role="status"></p><div id="trend"></div>
+        <p id="reading" role="status"></p>
+        <section id="balance" aria-labelledby="balance-title" tabindex="-1">
+          <h4 id="balance-title">Do the year-end totals match?</h4>
+          <p id="balance-context"></p>
+          <p>Open at the start + received − closed</p>
+          <strong id="equation"></strong>
+          <p id="reported" role="status"></p>
+          <p id="prior-close"></p>
+          <div id="balance-links"></div>
+          <details id="review">
+            <summary id="review-count"></summary>
+            <p>Year-end compares reported with calculated carryover. Opening compares the starting count with last year’s close. Choose an institution to see the numbers. These totals alone cannot explain a difference.</p>
+            <div id="review-list"></div>
+          </details>
+        </section>
+        <div id="trend"></div>
         <p id="interpretation"></p>
         <button type="button" id="open-profile">Open both Acts and research this institution</button>
       </section>
@@ -78,7 +93,7 @@
     <h2 id="institution"></h2>
     <p>Annual figures under the Access to Information Act and the Privacy Act.</p>
     <div class="table-scroll" tabindex="0" aria-label="Institution history table"><table>
-      <thead><tr><th scope="col">Fiscal year</th><th scope="col">Law</th><th scope="col">Received</th><th scope="col">Closed</th><th scope="col">Within timeline</th><th scope="col">Carried over</th><th scope="col">Overdue</th></tr></thead>
+      <thead><tr><th scope="col">Fiscal year</th><th scope="col">Law</th><th scope="col">Check</th><th scope="col">Received</th><th scope="col">Closed</th><th scope="col">Within timeline</th><th scope="col">Carried over</th><th scope="col">Overdue</th></tr></thead>
       <tbody id="history"></tbody>
     </table></div>
     <p><button class="link" id="research-jump" type="button">Research this institution ↓</button> · <a id="request-search" href="../atip/">Search completed ATI summaries ↗</a></p>

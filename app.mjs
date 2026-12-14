@@ -49,6 +49,7 @@ function syncHash() {
   if (sort.value !== 'received') params.set('sort', sort.value);
   if (scope.value !== 'all') params.set('scope', scope.value);
   if (get('trace').value) params.set('trace',get('trace').value);
+  if (initial.get('check') === '1' && get('trace').value === initial.get('trace')) params.set('check','1');
   if (get('view').value !== 'flow') params.set('view',get('view').value);
   history.replaceState(null, '', '#' + params.toString());
 }
@@ -62,7 +63,24 @@ function profile(focus = false) {
   for (const y of Object.keys(state.data.years).sort().reverse()) {
     for (const l of Object.keys(names)) {
       const record = state.data.years[y][l].rows.find(r => r[0] === state.selected);
-      if (record) entries.push(row([y, names[l], ...values(record)]));
+      if (record) {
+        const check = cell('button','Totals');
+        check.type = 'button';
+        check.className = 'link';
+        check.setAttribute('aria-label','Check '+y+' '+names[l]+' totals');
+        check.onclick = () => {
+          law.value = l;
+          year.value = y;
+          // The profile can stay open after its institution has been filtered out.
+          if (!matches().some(r => r[0] === state.selected)) {
+            search.value = '';
+            scope.value = 'all';
+          }
+          render();
+          focusCheck(state.selected);
+        };
+        entries.push(row([y, names[l], check, ...values(record)]));
+      }
     }
   }
   get('history').replaceChildren(...entries);
@@ -100,6 +118,97 @@ function bar(label, value, max, text, alternate=false) {
   return line;
 }
 
+// Fiscal years must be consecutive. Do not infer a previous close from a
+// differently named institution, another Act or the last available row.
+function previousReturn(years, fiscal, act) {
+  const start = Number(fiscal.slice(0,4));
+  const period = (start - 1) + '-' + fiscal.slice(2,4);
+  const report = years[period]?.[act];
+  const closes = new Map(report?.rows.map(r => [r[0], r[4]]));
+  return {period, source:report?.source, closes};
+}
+
+function reconcile([name, received, opening, closed, reported], previous) {
+  const prior = previous.closes.get(name) ?? null;
+  const calculated = [opening, received, closed].every(Number.isInteger) ? opening + received - closed : null;
+  const difference = Number.isInteger(reported) && calculated !== null ? reported - calculated : null;
+  const transition = Number.isInteger(opening) && Number.isInteger(prior) ? opening - prior : null;
+  return {prior, calculated, difference, transition};
+}
+
+const signed = value => value > 0 ? '+' + count(value) : count(value);
+
+function focusCheck(name) {
+  get('trace').value = name;
+  drawTrend();
+  syncHash();
+  get('balance').focus({preventScroll:true});
+  get('balance').scrollIntoView({block:'start'});
+}
+
+function drawReview(rows) {
+  const previous = previousReturn(state.data.years, year.value, law.value);
+  const differences = rows.map(r => ({name:r[0], ...reconcile(r, previous)}))
+    .filter(r => r.difference || r.transition)
+    .sort((a,b) => Number(!!b.difference) - Number(!!a.difference) || a.name.localeCompare(b.name));
+  get('review').hidden = !differences.length;
+  const summary = [];
+  for (const [key,label] of [['difference','year-end'],['transition','opening']]) {
+    const n = differences.filter(r => r[key]).length;
+    if (n) summary.push(n+' '+label+' '+(n === 1 ? 'difference' : 'differences'));
+  }
+  get('review-count').textContent = 'Review '+summary.join(' and ');
+  get('review-list').replaceChildren(...differences.map(({name,difference,transition}) => {
+    const label = [];
+    if (difference) label.push('year-end '+signed(difference));
+    if (transition) label.push('opening '+signed(transition));
+    const button = cell('button',name+' · '+label.join(' · '));
+    button.type = 'button';
+    button.className = 'link';
+    button.onclick = () => { get('review').open = false; focusCheck(name); };
+    return button;
+  }));
+}
+
+function drawCheck(record) {
+  get('balance').hidden = !record;
+  if (!record) return;
+  const [name,received,opening,closed,reported] = record;
+  const previous = previousReturn(state.data.years, year.value, law.value);
+  const {prior,calculated,difference,transition} = reconcile(record, previous);
+  get('balance-context').textContent = name+' · '+names[law.value]+' Act · '+year.value;
+  get('equation').textContent = calculated === null ? 'A count is missing.' :
+    count(opening)+' + '+count(received)+' − '+count(closed)+' = '+count(calculated);
+  const outcome = difference === null ? 'There is too little data to compare.' :
+    difference === 0 ? 'This matches the calculation.' :
+    'Difference from calculation '+signed(difference)+'. Charts use the reported count.';
+  get('reported').replaceChildren(cell('strong','Reported carryover '+count(reported)+'. '),outcome);
+  get('prior-close').textContent = prior === null ?
+    'No closing count for '+previous.period+' under this name and Act.' :
+    previous.period+' ended with '+count(prior)+' open requests. '+
+    (transition === null ? 'This year’s opening count is unavailable.' :
+      transition === 0 ? 'This year opened with the same count.' :
+      'This year opened with '+count(opening)+' ('+signed(transition)+').');
+  const links = get('balance-links');
+  const source = cell('a',year.value+' XLSX');
+  source.href = state.data.years[year.value][law.value].source;
+  links.replaceChildren(source);
+  if (previous.source && prior !== null) {
+    const last = cell('a',previous.period+' XLSX');
+    last.href = previous.source;
+    links.append(last);
+  }
+  const share = cell('a','Link to this check');
+  share.href = '#' + new URLSearchParams({law:law.value,year:year.value,trace:name,check:'1'});
+  share.onclick = event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    history.replaceState(null, '', share.href);
+    get('balance').scrollIntoView();
+  };
+  links.append(share);
+}
+
 function drawRanking(rows) {
   const trace=get('trace'), previous=trace.value || initial.get('trace') || initial.get('institution');
   get('visuals').hidden=!rows.length;
@@ -122,6 +231,7 @@ function drawRanking(rows) {
     return bar(button,value(r),max,position ? count(value(r)) : fmtRate(r[6],r[3])+' of '+count(r[3])+' closed');
   }));
   get('ranking').append(cell('p',ranked.length ? 'Showing up to eight institutions with reported values. Change Order by above to rank another measure.' : 'No values available for this measure.'));
+  drawReview(rows);
   drawTrend();
 }
 
@@ -134,6 +244,7 @@ function drawTrend() {
   const columns=view==='flow' ? [['Received',1],['Closed',3]] : [['Carried over',4],['Overdue',5]];
   const max=Math.max(0,...timeline.flatMap(({r})=>columns.map(([,i])=>r?.[i]??0)));
   const chosen=timeline.find(t=>t.y===year.value)?.r;
+  drawCheck(chosen);
   let reading='No report for this year.';
   if(chosen) {
     reading=names[law.value]+' Act · '+year.value+'. ';
@@ -168,6 +279,7 @@ function drawTrend() {
   for(const button of get('ranking').querySelectorAll('button')) button.setAttribute('aria-pressed',String(button.textContent===name));
 }
 
+get('jump-check').onclick = () => focusCheck(get('trace').value);
 get('jump-table').onclick=e=>{
   e.preventDefault();
   get('results').scrollIntoView();
@@ -231,13 +343,19 @@ function render() {
 }
 
 function csvField(value) {
+  if (Number.isInteger(value)) return String(value);
   const text = String(value ?? '');
   return '"' + (/^[=+\-@\t\r]/.test(text) ? "'" : '') + text.replaceAll('"', '""') + '"';
 }
 
 get('export').addEventListener('click', () => {
-  const headers = ['Fiscal year', 'Law', 'Institution', 'Received', 'Previously outstanding', 'Closed', 'Carried over', 'Overdue', 'Closed within legislated timeline'];
-  const records = matches().map(record => [year.value, names[law.value], ...record]);
+  const headers = ['Fiscal year', 'Law', 'Institution', 'Received', 'Previously outstanding', 'Closed', 'Carried over', 'Overdue', 'Closed within legislated timeline',
+    'Calculated carryover', 'Reported minus calculated', 'Previous year reported carryover', 'Opening minus previous carryover'];
+  const previous = previousReturn(state.data.years, year.value, law.value);
+  const records = matches().map(record => {
+    const {calculated,difference,prior,transition} = reconcile(record,previous);
+    return [year.value, names[law.value], ...record, calculated, difference, prior, transition];
+  });
   const file = new Blob([[headers, ...records].map(r => r.map(csvField).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(file);
   const link = cell('a', '');
@@ -279,6 +397,9 @@ try {
     state.selected = institution;
     profile();
     syncHash();
+  }
+  if (initial.get('check') === '1' && get('trace').value === initial.get('trace')) {
+    requestAnimationFrame(() => get('balance').scrollIntoView());
   }
 } catch (error) {
   get('status').textContent = 'The data snapshot is unavailable. The source workbooks are listed below.';

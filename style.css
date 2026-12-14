@@ -62,3 +62,15 @@ button:disabled { cursor:default; opacity:.6; }
 #reading {font-weight:650}
 #visuals .section-head {flex-wrap:wrap}
 @media(max-width:740px){.visual-grid{grid-template-columns:1fr}.plot-row{font-size:.92rem}}
+
+#balance {background:var(--bg);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:7px;padding:.9rem;margin:1rem 0;scroll-margin-top:1rem;font-variant-numeric:tabular-nums}
+#balance h4 {margin:0;font-size:1.1rem;color:var(--strong)}
+#balance p {margin:.45rem 0}
+#balance-context,#balance-links {font-size:.9rem}
+#balance-context {padding-bottom:.6rem;border-bottom:1px solid var(--border)}
+#equation {color:var(--accent);font-size:clamp(1rem,2vw,1.17rem)}
+#reported strong {color:var(--strong)}
+#balance-links {display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin-top:.7rem}
+#review {margin-top:.8rem;padding-top:.65rem;border-top:1px solid var(--border);font-size:.93rem}
+#review summary {cursor:pointer;color:var(--accent)}
+#review-list button {display:block;min-height:44px;padding:.5rem 0;border-top:1px solid var(--border);border-radius:0;width:100%}
