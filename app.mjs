@@ -305,6 +305,7 @@ function render() {
   if (!state.data) return;
   const snapshot = state.data.years[year.value][law.value];
   const rows = matches();
+  get('clear').hidden = !search.value && scope.value === 'all' && sort.value === 'received';
   const sum = i => rows.some(r => r[i] !== null) ? rows.reduce((total, r) => total + (r[i] ?? 0), 0) : null;
   const eligible = rows.filter(r => r[3] > 0 && r[6] !== null);
   const onTime = eligible.reduce((total, r) => total + r[6], 0);
@@ -364,6 +365,15 @@ get('export').addEventListener('click', () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
+
+get('clear').onclick=()=>{
+  search.value = '';
+  scope.value = 'all';
+  sort.value = 'received';
+  state.limit = 30;
+  search.focus();
+  render();
+};
 
 get('more').addEventListener('click', () => {
   state.limit += 50;

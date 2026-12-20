@@ -1,15 +1,15 @@
-import {$,num,pct,el,action,link,state,saveCsv} from './explore.mjs';
+import {$,num,pct,el,action,link,state,saveCsv} from './explore.mjs?v=folders';
 
 const defaults={ca:'Immigration Refugees and Citizenship Canada',uk:'National Archives'};
 export function start(data,params){
   $('study').innerHTML=`
   <div class="sheet">
-    <div class="eyebrow">Federal Canada & UK central government · 2021 to 2024 starts</div>
+    <div class="eyebrow">Canada and the UK · Four reporting years from 2021</div>
     <h2>How much does one office change the picture?</h2>
-    <p>Compare incoming information requests. Choose a reporting body in each system, then see how the trend would look without its requests. Each bar splits that year’s workload into two parts.</p>
-    <div class="tools"><button id="leaders">IRCC and the National Archives</button><button id="justice">Justice departments</button><button id="defence">Defence departments</button></div>
-    <div class="tools" id="periods" aria-label="Select a reporting year"></div>
-    <p class="note">Canada runs April to March. The UK uses January to December. Pairing by start year leaves three months on each side that do not overlap. Compare patterns within each panel.</p>
+    <p>Choose a pair of offices and a year. The bars show how many requests each office received and how many went elsewhere.</p>
+    <div class="tools presets" role="group" aria-label="Compare offices"><button id="leaders">IRCC and the National Archives</button><button id="justice">Justice departments</button><button id="defence">Defence departments</button></div>
+    <div class="tools" id="periods" role="group" aria-label="Select a reporting year"></div>
+    <p class="note">Canada runs April to March. The UK uses January to December. Each pair overlaps by nine months. Compare trends within each country.</p>
   </div>
   <div class="two" id="countries"></div>
   <div class="sheet">
@@ -28,10 +28,11 @@ export function start(data,params){
   for(const [i,d] of data.ca.entries())$('periods').append(action(d.label+' / '+data.uk[i].label,()=>{index=i;render()}));
   for(const k of keys){
     const card=el('div',null,'sheet');
-    card.innerHTML=`<h3>${labels[k]}</h3>
+    card.innerHTML=`<h3><span aria-hidden="true">${k.toUpperCase()}</span>${labels[k]}</h3>
+    <div class="big" id="share-${k}"></div>
     <label>Reporting body<select id="office-${k}"></select></label>
-    <p id="year-${k}" class="note"></p><div class="big" id="share-${k}"></div><p id="total-${k}"></p>
-    <div class="note"><span class="slice-key">■ Selected</span> &nbsp; ■ All other bodies</div>
+    <p id="year-${k}" class="note"></p><p class="breakdown" id="total-${k}"></p>
+    <div class="note key"><span class="slice-key">Selected</span><span>All other bodies</span></div>
     <div id="annual-${k}"></div><p class="note" id="rest-${k}"></p>
     <details><summary>Rankings for this year</summary><div id="rank-${k}" class="rank-office"></div></details>
     <div class="tools" id="source-${k}"></div>`;
@@ -43,7 +44,12 @@ export function start(data,params){
     control.onchange=render;
   }
   function delta(n){return n===0?'no change':(n>0?'up ':'down ')+num(Math.abs(n))}
+  const presets = new Map();
   function render(){
+    for (const [id, pair] of presets) {
+      const selected=keys.every((key,i)=>$('office-'+key).value===pair[i]);
+      $(id).setAttribute('aria-pressed',String(selected));
+    }
     const fields={period:data.uk[index].label};
     [...$('periods').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)));
     $('split-story').replaceChildren();
@@ -61,7 +67,10 @@ export function start(data,params){
       $('rest-'+k).textContent=d.n==null?'A missing row is not a zero.':'Without this office in '+d.label+' · '+num(d.other)+' requests.';
       const annual=$('annual-'+k);annual.replaceChildren();
       list.forEach((r,i)=>{
-        const button=action('',()=>{index=i;render()},'office-bar');
+        const button=action('',()=>{
+          index=i;render();
+          annual.children[i].focus({preventScroll:true});
+        },'office-bar');
         button.setAttribute('aria-pressed',String(i===index));
         const caption=el('span',r.label+' · '+num(r.total));
         const track=el('span',null,'track');track.style.width=(100*r.total/max)+'%';
@@ -90,6 +99,7 @@ export function start(data,params){
     const pick=(k,s)=>[...$('office-'+k).options].find(o=>o.value===s||o.value.startsWith(s+' ')||o.value.includes('of '+s+' '))?.value;
     const pair=[pick('ca',ca),pick('uk',uk)];
     if(pair.some(x=>!x))$(id).hidden=true;
+    else presets.set(id,pair);
     $(id).onclick=()=>{keys.forEach((k,i)=>$('office-'+k).value=pair[i]);render()};
   }
   $('csv-world').onclick=()=>saveCsv('foi-workload',[['Coverage','Reporting period','Body','Selected','All others','Received','Source'],...csv.ca,...csv.uk]);

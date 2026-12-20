@@ -97,6 +97,42 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page.wait_for_selector("#balance")
         assert "missing" in page.inner_text("#equation")
         assert "1,120" in page.inner_text("#reported") and "unavailable" in page.inner_text("#prior-close")
+        # Clearing a search keeps the law and fiscal year. They should survive
+        # a trip to the other tab alongside the linked international comparison.
+        page.select_option("#law", "privacy")
+        page.fill("#search", "Canada Revenue")
+        page.click("#clear")
+        assert page.input_value("#search") == ""
+        assert page.input_value("#law") == "privacy"
+        assert page.input_value("#year") == "2024-25"
+        page.click("#study-link")
+        page.wait_for_selector("#annual-ca button")
+        assert page.inner_text("#share-ca") == "83.3%"
+        assert page.inner_text("#share-uk") == "39.2%"
+        assert page.get_attribute("#leaders", "aria-pressed") == "true"
+        page.click("#justice")
+        assert page.get_attribute("#justice", "aria-pressed") == "true"
+        page.locator("#annual-uk button").first.press("Enter")
+        assert page.locator("#annual-uk button").first.evaluate("el=>el===document.activeElement")
+        assert "period=2021" in page.url
+        linked = page.url
+        page.click("#local-link")
+        assert page.input_value("#law") == "privacy"
+        page.goto("about:blank")
+        page.goto(linked)
+        page.wait_for_selector("#annual-uk button")
+        assert page.get_attribute("#justice", "aria-pressed") == "true"
+        assert page.locator("#periods button").first.get_attribute("aria-pressed") == "true"
+        with page.expect_download() as report:
+            page.click("#csv-world")
+        with report.value.path().open() as handle:
+            countries = list(csv.DictReader(handle))
+        assert len(countries) == 8
+        assert countries[0]["Received"] == "222807" and countries[-1]["Received"] == "83041"
+        for width in (320, 390, 768, 1280):
+            page.set_viewport_size({"width": width, "height": 880})
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            assert page.locator("#countries .big").count() == 2
         assert not errors, errors
         browser.close()
     server.shutdown()

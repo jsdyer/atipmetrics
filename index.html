@@ -5,35 +5,75 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Chart federal Access to Information and Privacy Act workloads by institution. Compare incoming requests, closures, overdue files and annual trends.">
   <title>Federal ATIP Request Statistics and Backlogs · CoolCode</title>
-  <link rel="stylesheet" href="./style.css?v=balances">
-  <script type="module" src="./app.mjs?v=balances"></script>
+  <link rel="stylesheet" href="./style.css?v=folders">
+  <script type="module" src="./app.mjs?v=folders"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/atipmetrics/">
-  <link rel="stylesheet" href="./explore.css">
+  <link rel="stylesheet" href="./explore.css?v=folders">
 </head>
-<body>
+<body class="desk">
 <header class="masthead">
-  <a href="/">CoolCode.ca</a>
+  <a href="/">← CoolCode.ca</a>
   <span>Public records</span>
+  <a class="index-link" href="./records/"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 4h6l2 2h8v10H2zM2 9h16"/></svg> Annual reports <span>for IRCC, CBSA and the RCMP</span> →</a>
 </header>
 <main>
   <section class="intro">
-    <h1>Compare federal access requests</h1>
-    <p>See how many information or privacy requests each institution received, closed or carried over. Choose a fiscal year or find an institution by name.</p>
-    <p><a href="./records/">Read annual ATIP statistics for IRCC, CBSA, and the RCMP</a></p>
+    <div class="intro-copy">
+      <h1>ATIP Metrics</h1>
+      <p>Trace federal access and privacy requests in Canada, or compare access requests with the UK.</p>
+    </div>
+    <svg class="files" viewBox="0 0 395 206" role="presentation" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="hatch" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(30)">
+          <path d="M1 0v5" stroke="#765221" stroke-width="1"/>
+        </pattern>
+        <g id="copy">
+          <rect width="152" height="171" rx="2" fill="#fffdf6" stroke="#513e29"/>
+          <path d="M13 16h48m-48 6h30M13 41h127M13 50h100M13 59h127M13 68h80M13 77h111M13 86h124" stroke="#7e8181" fill="none" stroke-width="2"/>
+          <path d="M40 40h73M18 58h49M74 58h50M38 76h95" stroke="#172938" stroke-width="8"/>
+          <path d="M96 15h44m-44 6h44" stroke="#939088" stroke-width="1.7"/>
+        </g>
+      </defs>
+      <g transform="translate(48 27) rotate(-7 140 90)">
+        <path fill="#bb8044" d="M5 6a6 6 0 0 1 6-6h65c7 0 13 15 20 15h160a6 6 0 0 1 6 6v169H5Z"/>
+        <path fill="#efbf73" d="M1 5a6 6 0 0 1 6-6h65c7 0 13 15 20 15h160a6 6 0 0 1 6 6v169H1Z"/>
+        <path stroke="#825b25" stroke-width="1.5" d="M10 8h54m-54 4h20"/>
+        <use href="#copy" transform="translate(15 21) rotate(-3)"/>
+        <use href="#copy" transform="translate(82 9) rotate(6)"/>
+        <use href="#copy" transform="translate(133 2) rotate(13)"/>
+        <g transform="rotate(14 205 22)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none">
+          <path stroke="#443323" d="M203 11v34a8 8 0 1 0 16 0V-5a10 10 0 0 0-20 0V5"/>
+          <path stroke="#f6754e" d="M202 10v34a8 8 0 1 0 16 0V-6a10 10 0 0 0-20 0V4"/>
+        </g>
+        <path fill="#b77739" d="M3 75a6 6 0 0 1 6-6h244l17-15h42l-25 145H3Z"/>
+        <path fill="#fbd694" d="M10 73a6 6 0 0 1 6-6h236l17-15h43l-17 147H4Z"/>
+        <path fill="url(#hatch)" opacity=".23" d="M256 77l15-15h34l-16 137H153Z"/>
+        <path d="M23 77h227l17-15" stroke="#cba163" fill="none"/>
+        <rect x="28" y="95" width="86" height="26" rx="1" fill="#fff0cb"/>
+        <path d="M36 100v15m4-15v15m6-15v15m9-15v15m7-15v15m6-15v15m8-15v15m4-15v15m5-15v15m5-15v15m11-15v15m5-15v15" stroke="#423e3c" stroke-width="2"/>
+        <path d="M50 100v15m19-15v15m25-15v15M81 100v15" stroke="#423e3c" stroke-width="4"/>
+        <path stroke="#b38c59" d="M25 133h86m-86 9h65m-65 9h80"/>
+        <g transform="translate(133 90) rotate(12)" fill="none" stroke="#a53320" stroke-width="3">
+          <rect width="148" height="47" rx="3"/>
+          <rect x="5" y="5" width="138" height="37" stroke-width="1"/>
+          <text x="74" y="33" fill="#a53320" stroke="none" text-anchor="middle" font-family="Courier New,monospace" font-size="26" font-weight="bold" letter-spacing=".7">RECEIVED</text>
+        </g>
+      </g>
+    </svg>
   </section>
-    <nav id="study-tabs" aria-label="Explore atipmetrics">
-      <a id="local-link" href="./" aria-current="page">Canadian institutions</a>
-      <a id="study-link" href="?view=international">Canada & UK</a>
+    <nav id="study-tabs" aria-label="ATIP datasets">
+      <a id="local-link" href="./" aria-current="page"><span aria-hidden="true">A</span> Canadian institutions</a>
+      <a id="study-link" href="?view=international"><span aria-hidden="true">B</span> Canada &amp; UK</a>
     </nav>
     <div id="study" hidden><p role="status">Opening the historical records…</p></div>
     <div id="local-panel">
-  <form class="panel controls">
-    <label>Request type
+  <form class="panel controls filters">
+    <label class="find">Find an institution <input id="search" type="search" placeholder="e.g. Transport"></label>
+    <label class="request-type">Request type
       <select id="law"><option value="ati">Access to Information Act</option><option value="privacy">Privacy Act</option></select>
     </label>
     <label>Fiscal year <select id="year" disabled></select></label>
-    <label>Institution <input id="search" type="search" placeholder="e.g. Transport Canada"></label>
     <label>Order by <select id="sort">
       <option value="received">Most received</option>
       <option value="closed">Most closed</option>
@@ -46,11 +86,19 @@
       <option value="exclude-ircc">Exclude IRCC</option>
     </select></label>
   </form>
-  <p id="status" role="status">Loading the official data snapshot…</p>
+  <div class="ledger">
+    <p id="status" role="status">Loading the official data snapshot…</p>
+    <button type="button" class="link" id="clear" hidden>Clear filters</button>
+  </div>
   <section id="overview" class="cards" aria-label="Overview"></section>
   <section class="panel" id="visuals" hidden aria-labelledby="visual-title">
-    <div class="section-head"><h2 id="visual-title">Where are requests piling up?</h2><button type="button" class="link" id="jump-check">Check year-end totals</button><a href="#results" id="jump-table">Go to the table</a></div>
-    <p>Try <button type="button" class="link" id="backlog-example">largest overdue workloads without IRCC</button> or <button type="button" class="link" id="volume-example">all institutions by incoming requests</button>. Select a name in the chart to trace its workload below.</p>
+    <div class="section-head"><h2 id="visual-title">Institution workloads</h2><button type="button" class="link" id="jump-check">Check year-end totals</button><a href="#results" id="jump-table">Table &amp; CSV ↓</a></div>
+    <div class="examples">
+      <span>Show</span>
+      <button type="button" id="volume-example">Requests received</button>
+      <button type="button" id="backlog-example">Overdue, excluding IRCC</button>
+    </div>
+    <p>Select a name in the chart to trace its workload over time.</p>
     <div class="visual-grid">
       <section><h3 id="rank-title"></h3><div id="ranking"></div></section>
       <section><h3>Follow one institution</h3>
@@ -154,7 +202,7 @@
     </ul>
   </section>
 </div>
-    <script type="module" src="./explore.mjs"></script>
+    <script type="module" src="./explore.mjs?v=folders"></script>
   </main>
 <footer><p><a href="https://coolcode.ca/report/?tool=atipmetrics" referrerpolicy="no-referrer">Report an issue</a></p></footer>
 </body>

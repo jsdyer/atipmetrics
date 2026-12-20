@@ -47,7 +47,7 @@ async function turn(open){
   if(initialized){history.replaceState(null,'','?'+selection);return}
   initialized=true;
   try{
-    const [response,app]=await Promise.all([fetch('./study.json'),import('./study.mjs')]);
+    const [response,app]=await Promise.all([fetch('./study.json'),import('./study.mjs?v=folders')]);
     if(!response.ok)throw Error('Missing edition');
     app.start(await response.json(),options);
   }catch(err){
