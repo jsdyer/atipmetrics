@@ -3,6 +3,7 @@
 <!-- coolcode:guide -->
 Select “Check year-end totals” to compare the reported carryover with open requests plus receipts minus closures. Try Canada Revenue Agency in 2024–25 and compare its opening count with the previous close. Open its profile to compare both Acts and collect public disclosure citations for a request draft.
 Compare Canada & UK. Set aside IRCC or the UK National Archives to see how a single office changes the pattern across four reporting years.
+In the ESDC history, compare 63 more access requests closed than received in 2024–25 with a drop of 29 open requests between year-ends. The new workbook starts with 550 open, while the previous one ended with 516.
 <!-- /coolcode:guide -->
 
 Compare federal institutions' reported Access to Information Act and Privacy Act request volumes, closures, timelines, and carryovers. The two laws stay separate and each institution page displays the available years. The table is searchable, sortable, linkable, and exportable as CSV.
@@ -33,7 +34,11 @@ Deploy using the included Pages workflow. The build refreshes the official sourc
 
 ## Published institution histories
 
-[Federal ATIP request statistics by institution](https://coolcode.ca/atipmetrics/records/) includes year-by-year tables for IRCC, CBSA and the RCMP. Each separates Access to Information Act and Privacy Act workloads and links to the published workbooks and interactive profile. The Pages build regenerates these pages and their sitemap from the deployed `data.json`, including when it uses the checked-in snapshot after a failed refresh. To build them offline, copy the snapshot to a clean site directory and run `python3 scripts/build_results.py site`.
+[Federal ATIP request statistics by institution](https://coolcode.ca/atipmetrics/records/) includes year-by-year tables for IRCC, CBSA, the RCMP and four additional histories. [Canada Revenue Agency](https://coolcode.ca/atipmetrics/records/cra/) breaks out the open files still within time. [National Defence](https://coolcode.ca/atipmetrics/records/dnd/) explains which files count for on-time closure. [Employment and Social Development Canada](https://coolcode.ca/atipmetrics/records/esdc/) checks the year-end change against the flow of requests. [Indigenous Services Canada](https://coolcode.ca/atipmetrics/records/isc/) compares the overdue share at successive year-ends.
+
+The bars start at zero and use the largest annual open count for that institution as their maximum. The overdue share divides the late subset by the corresponding open count. Each profile links to the public summaries directory for that exact publisher. The register and the annual closure totals cover different populations. Each separates Access to Information Act and Privacy Act workloads and links to the published workbooks and interactive profile. The Pages build regenerates these pages and their sitemap from the deployed `data.json`, including when it uses the checked-in snapshot after a failed refresh. To build them offline, copy the snapshot to a clean site directory and run `python3 scripts/build_results.py site`.
+
+For another comparable profile, check that the exact institution name is stable across the consecutive ATI workbooks. Verify the summaries publisher against the deployed research manifest and the ATIP institution directory. Add a distinct path and publisher to `PROFILES` in `scripts/build_results.py`, write the comparison in `read_change`, then link it from `index.html`. A missing ATI count, ambiguous name or invalid rate stops the build for review. Update the directory description, run `python3 -m unittest discover -s tests`, rebuild, and inspect the resulting history and sitemap before publishing.
 
 ## Institution research workspace
 

@@ -196,3 +196,73 @@ tbody tr:hover td {background:#ebf3f4}
   th,td {white-space:normal;padding:.3rem}
   .year-block,.plot-row,.office-bar,.research-list li,tr {break-inside:avoid}
 }
+
+/* Published institution files use the same ink, paper and stamps as the desk. */
+.record-book {background:linear-gradient(var(--ink) 20rem,var(--bg) 20rem)}
+.record-book .masthead {border-color:#496475;flex-wrap:wrap;gap:.5rem 1.2rem}
+.record-book .masthead a {color:var(--paper)}
+.record-book .masthead a:last-child {margin-left:auto}
+.record-book .masthead a:hover {text-decoration:underline}
+.record-book .masthead :focus-visible {outline-color:var(--folder)}
+.record-book .intro {background:var(--ink);padding:clamp(1.1rem,3vw,2.3rem) 0;color:#edf6fb}
+.record-book .intro h1 {font:700 clamp(1.6rem,3.3vw,2.9rem)/1.09 var(--type);color:var(--paper);letter-spacing:-.055em;max-width:34ch;text-wrap:balance}
+.record-book .intro p {font-size:clamp(1rem,1.5vw,1.2rem);max-width:77ch;margin:.85rem 0 0}
+.record-book main {padding-bottom:1.5rem}
+.record-book .panel {border-radius:4px;box-shadow:0 2px 0 #40321d18}
+.record-book .panel :last-child {margin-bottom:0}
+.record-book .panel h2 {font-size:clamp(1.24rem,2.15vw,1.68rem)}
+.record-book .panel:not([aria-labelledby]) li {margin:.6rem 0}
+.file-tabs {display:flex;flex-wrap:wrap;gap:.5rem;background:var(--ink)}
+.file-tabs a {padding:.65rem 1rem;background:var(--folder);color:var(--ink);border-radius:7px 7px 0 0;font-weight:700;text-decoration:none}
+.file-tabs a:hover {background:var(--paper);text-decoration:underline}
+.file-tabs a:focus-visible {outline-offset:-4px}
+.file-spread {display:grid;grid-template-columns:1.35fr 1fr;gap:1rem;background:#f0cc8d;padding:.75rem;border-radius:0 4px 4px 4px;margin-bottom:1rem}
+.file-spread .panel {margin:0}
+.file-spread .reading {border-top:5px solid var(--stamp)}
+.file-spread .reading p {line-height:1.67}
+.outstanding ul {padding:0;list-style:none;margin:1rem 0;font:700 .94rem/1.4 var(--type);color:var(--strong)}
+.outstanding li {display:grid;align-items:center;gap:.9rem;grid-template-columns:auto 1fr 8.8rem}
+.outstanding .bar-count {text-align:right}
+.outstanding p {font-size:.92rem}
+.outstanding strong {color:var(--stamp)}
+.outstanding b {color:var(--accent)}
+.request-bar {display:flex;height:1rem;background:#e7e4da}
+.request-bar i {background:repeating-linear-gradient(130deg,#922e19 0 4px,#c4573f 4px 6px)}
+.request-bar b {background:#137481}
+.calculation {display:flex;flex-wrap:wrap;gap:.5rem 1rem;font:700 1rem/1.4 var(--type);color:var(--ink)}
+.calculation strong {background:var(--folder);padding:0 .3rem}
+.table-guide {max-width:90ch;font-size:.94rem}
+.record-book section[aria-labelledby] {scroll-margin-block-start:5rem}
+.record-book table {table-layout:fixed}
+.record-book th,.record-book td {white-space:normal;text-align:right;min-width:0;padding:.65rem .45rem}
+.record-book th:first-child {text-align:left}
+.record-book th:last-child {width:11rem}
+.record-book td:last-child span {white-space:nowrap}
+@media(max-width:995px) {
+  .file-spread {grid-template-columns:minmax(0,1fr);gap:.8rem}
+  .record-book .table-scroll {overflow:visible}
+  .record-book table,.record-book tbody,.record-book tr {display:block}
+  .record-book table thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .record-book tbody {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17.5rem),1fr));gap:.8rem}
+  .record-book td {display:flex;justify-content:space-between;gap:.4rem;align-items:baseline;padding:.35rem 0}
+  .record-book td::before {content:attr(data-label);text-align:left}
+  .record-book th:first-child {display:block;width:100%;padding:.48rem}
+  .record-book tr:last-child td {border-bottom:1px solid var(--border)}
+}
+@media(max-width:590px) {
+  .file-tabs {gap:.3rem}
+  .file-tabs a {flex:1 1 auto;text-align:center;padding:.54rem .4rem;font-size:.875rem;border-radius:4px}
+  .file-tabs a:last-child {border-radius:4px 4px 0 0}
+  .file-spread {padding:.4rem;gap:.5rem}
+  .outstanding li {grid-template-columns:auto 1fr;gap:.15rem .4rem}
+  .outstanding li .request-bar {grid-column:1/-1;grid-row:2;height:.7rem}
+  .record-book .masthead {font-size:.83rem;gap:.55rem}
+  .record-book td {font-size:.85rem}
+  .record-book .calculation {display:grid;gap:.35rem;justify-items:start}
+}
+@media print {
+  .record-book,.record-book .intro,.file-spread {background:white;color:black}
+  .record-book .intro h1 {color:black}
+  .record-book .file-tabs {display:none}
+  .record-book .panel {break-inside:avoid}
+}
