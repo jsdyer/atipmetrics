@@ -100,6 +100,30 @@ def read_workbook(content):
         book.close()
 
 
+# Two reviewed labels in both 2025–26 files. Keep the original spelling beside
+# the stable profile key. Never infer matches from similarity or join two rows.
+PROFILE_KEYS = {
+    'Immigration, Refugees and Citizenship Canada': 'Immigration Refugees and Citizenship Canada',
+    'Department of National Defence': 'National Defence',
+}
+
+
+def snapshot_entry(rows, source):
+    records, originals, seen = [], {}, set()
+    for name, *counts in rows:
+        key = PROFILE_KEYS.get(name, name)
+        if key in seen:
+            raise ValueError(f'Ambiguous institution after matching {key}')
+        seen.add(key)
+        if key != name:
+            originals[key] = name
+        records.append([key, *counts])
+    result = {'source': source, 'rows': records}
+    if originals:
+        result['sourceNames'] = originals
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', type=Path, default=ROOT / 'data.json')
@@ -118,7 +142,7 @@ def main():
     years = {}
     with ThreadPoolExecutor(max_workers=4) as pool:
         for (year, kind), rows, url in pool.map(extract, sorted(urls)):
-            years.setdefault(year, {})[kind] = {'source': url, 'rows': rows}
+            years.setdefault(year, {})[kind] = snapshot_entry(rows, url)
     snapshot = {'built': datetime.now(timezone.utc).date().isoformat(), 'catalog': CATALOG, 'keys': KEYS, 'years': years}
     tmp = args.output.with_suffix('.tmp')
     tmp.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(',', ':')) + '\n')

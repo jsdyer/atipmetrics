@@ -104,7 +104,8 @@ function matches() {
   const records = snapshot.rows.filter(r => {
     const name = r[0].toLocaleLowerCase();
     const ircc = name.replaceAll(',', '') === 'immigration refugees and citizenship canada';
-    return (scope.value === 'all' || !ircc) && terms.every(term => name.includes(term));
+    const source = snapshot.sourceNames?.[r[0]]?.toLocaleLowerCase() ?? '';
+    return (scope.value === 'all' || !ircc) && terms.every(term => name.includes(term) || source.includes(term));
   });
   return records.sort((a, b) => (metric(b) ?? -1) - (metric(a) ?? -1) || a[0].localeCompare(b[0]));
 }
@@ -354,11 +355,13 @@ function csvField(value) {
 
 get('export').addEventListener('click', () => {
   const headers = ['Fiscal year', 'Law', 'Institution', 'Received', 'Previously outstanding', 'Closed', 'Carried over', 'Overdue', 'Closed within legislated timeline',
-    'Calculated carryover', 'Reported minus calculated', 'Previous year reported carryover', 'Opening minus previous carryover'];
+    'Calculated carryover', 'Reported minus calculated', 'Previous year reported carryover', 'Opening minus previous carryover',
+    'Institution in workbook'];
+  const sourceNames = state.data.years[year.value][law.value].sourceNames;
   const previous = previousReturn(state.data.years, year.value, law.value);
   const records = matches().map(record => {
     const {calculated,difference,prior,transition} = reconcile(record,previous);
-    return [year.value, names[law.value], ...record, calculated, difference, prior, transition];
+    return [year.value, names[law.value], ...record, calculated, difference, prior, transition, sourceNames?.[record[0]] ?? record[0]];
   });
   const file = new Blob([[headers, ...records].map(r => r.map(csvField).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(file);

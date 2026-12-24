@@ -55,6 +55,21 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
             assert page.locator("#dl-sources a").count() == 1
             page.goto("about:blank")
         page.goto(f"http://127.0.0.1:{server.server_port}/")
+        page.wait_for_selector("#dl-charts strong")
+        page.select_option("#dl-period","2025-26")
+        assert page.locator("#dl-charts strong").all_text_contents() == ["78.0%","55.6%"]
+        page.click("#dl-modes [data-lens=others]")
+        assert page.locator("#dl-charts strong").all_text_contents() == ["64.5%","67.9%"]
+        assert "rose by 3.4" in page.inner_text("#dl-result")
+        assert "fell by 22.4" in page.inner_text("#dl-result")
+        page.click(".dl-method summary")
+        assert "Immigration, Refugees and Citizenship Canada" in page.inner_text("#dl-coverage")
+        page.fill("#search","Department of National Defence")
+        with page.expect_download() as export:
+            page.click("#export")
+        with export.value.path().open() as handle:
+            records = {r["Institution"]:r for r in csv.DictReader(handle)}
+        assert records["National Defence"]["Institution in workbook"] == "Department of National Defence"
         page.click("#backlog-example")
         assert page.input_value("#scope") == "exclude-ircc"
         assert page.input_value("#view") == "backlog"

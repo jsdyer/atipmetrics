@@ -125,7 +125,8 @@ export function deadlinePanel({data, initial, law, year, render, syncHash, trace
       const part = p[lens];
       return item('li', fiscal(p.period)+' · '+number(part.included)+' of '+number(part.rows)+
         ' listed institutions included. '+number(part.rows-part.included-part.missing)+
-        ' with no closures. '+number(part.missing)+' with unavailable or inconsistent counts.');
+        ' with no closures. '+number(part.missing)+' with unavailable or inconsistent counts.'+
+        (p.sourceName ? ' The workbook lists “'+p.sourceName+'”.' : ''));
     }));
     get('dl-read').textContent=lawTitle[act.value]+' · Treasury Board of Canada Secretariat · Source checked '+data.built+
       (name===DEFAULT_OFFICE ? '. IRCC is Immigration, Refugees and Citizenship Canada.' : '');

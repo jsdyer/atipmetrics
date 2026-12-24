@@ -1,8 +1,8 @@
 # ATIP Metrics
 
 <!-- coolcode:guide -->
-How often did Ottawa close records requests on time? Compare 2023–24 with 2024–25 and choose “Leave it out” to see how Canada’s immigration department changes the answer.
-With all offices included, the share rose from 75.7% to 78.0%. Without Immigration, Refugees and Citizenship Canada (IRCC), it fell from 69.9% to 64.5%. Try another office or switch to personal information requests.
+How often did Ottawa close records requests on time? Compare 2024–25 with 2025–26 and choose “Leave it out” to see how Canada’s immigration department changes the answer.
+With all offices included, the share fell from 78.0% to 55.6%. Without Immigration, Refugees and Citizenship Canada (IRCC), it rose from 64.5% to 67.9%. Try another office or switch to personal information requests.
 Check the exact counts in Treasury Board’s workbooks, follow an office over time, or compare Canada with the UK.
 <!-- /coolcode:guide -->
 
@@ -10,13 +10,15 @@ Compare federal institutions' reported Access to Information Act and Privacy Act
 
 ## Can one office flip the trend?
 
-[Leave out the immigration department](https://coolcode.ca/atipmetrics/#law=ati&year=2024-25&lens=others&focus=deadlines), then switch to **All offices** or **Just this office**. Of the federal government records requests closed in 2024–25, 83.1% were at IRCC. A busy office can change the direction of the overall trend because every closed request carries the same weight.
+[Leave out the immigration department](https://coolcode.ca/atipmetrics/#law=ati&year=2025-26&lens=others&focus=deadlines), then switch to **All offices** or **Just this office**. Of the federal government records requests closed in 2025–26, 75.7% were at IRCC. A busy office can change the direction of the overall trend because every closed request carries the same weight.
 
-| Access to Information Act | 2023–24 on time / closed | 2024–25 on time / closed |
-| --- | ---: | ---: |
-| All reporting institutions | 191,061 / 252,406 | 167,800 / 215,029 |
-| All except IRCC | 33,309 / 47,644 | 23,453 / 36,361 |
-| IRCC alone | 157,752 / 204,762 | 144,347 / 178,668 |
+| Access to Information Act | 2023–24 on time / closed | 2024–25 on time / closed | 2025–26 on time / closed |
+| --- | ---: | ---: | ---: |
+| All reporting institutions | 191,061 / 252,406 | 167,800 / 215,029 | 80,785 / 145,233 |
+| All except IRCC | 33,309 / 47,644 | 23,453 / 36,361 | 23,983 / 35,300 |
+| IRCC alone | 157,752 / 204,762 | 144,347 / 178,668 | 56,802 / 109,933 |
+
+[Try the preceding pair](https://coolcode.ca/atipmetrics/#law=ati&year=2024-25&lens=others&focus=deadlines). The pattern reversed then, too. From 2023–24 to 2024–25 the overall rate rose while the rate for other institutions fell.
 
 Each grid represents 100% of the eligible closures for that fiscal year. A folder represents one percentage point rounded for display. The calculations divide the sum of on-time closures (worksheet section 6.1) by the sum of all closures (section 1.1) using the same offices. Rates appear to one decimal place. Percentage-point changes use unrounded rates. Office shares always use all eligible closures across the chosen Act, even with an office excluded from the grids.
 
@@ -40,7 +42,7 @@ The review list includes only institutions in the current selection with a nonze
 
 ## Data and local preview
 
-Source: Treasury Board of Canada Secretariat, [Access to Information and Privacy Statistics](https://open.canada.ca/data/en/dataset/236294e1-bc74-486f-ab97-422227bc8832), [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). The importer reads English XLSX workbooks from 2021–22 onwards. Institution trends match exact cleaned source names. A rename may end one series and begin another. Rates are calculated from counts. Extensions allowed by law count toward the legislated timeline; a report with zero closed files has no computed rate.
+Source: Treasury Board of Canada Secretariat, [Access to Information and Privacy Statistics](https://open.canada.ca/data/en/dataset/236294e1-bc74-486f-ab97-422227bc8832), [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). The importer reads English XLSX workbooks from 2021–22 onwards. Institution trends use exact snapshot keys. The 2025–26 workbooks added a comma to “Immigration, Refugees and Citizenship Canada” and labelled National Defence “Department of National Defence”. Those two reviewed labels use the previous keys to keep histories and deep links intact. The snapshot keeps their original spellings under `sourceNames`, and the CSV includes “Institution in workbook”. A collision stops the import. Other changes of name can break a series. Rates are calculated from counts. Extensions allowed by law count toward the legislated timeline; a report with zero closed files has no computed rate.
 
 ```sh
 python -m pip install openpyxl==3.1.5

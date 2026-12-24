@@ -35,7 +35,7 @@ export function deadlinePair(data, act, year, name) {
     const only = deadlineTotals(rows.filter(row => row[0] === name));
     const all = deadlineTotals(rows);
     return {
-      period, source: snapshot?.source, all, only,
+      period, source: snapshot?.source, sourceName:snapshot?.sourceNames?.[name], all, only,
       others: deadlineTotals(rows.filter(row => row[0] !== name)),
       share: only.rows && !only.missing && all.closed ? only.closed / all.closed : null,
     };

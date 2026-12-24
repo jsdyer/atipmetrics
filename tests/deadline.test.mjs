@@ -52,3 +52,13 @@ test('absent names, renamed institutions and zero closures stay distinct', () =>
   assert.equal(pair[1].others.folders,null);
   assert.equal(changeInPoints(pair,'only'),null);
 });
+
+test('the next release reverses direction again without dropping the IRCC row', () => {
+  const pair = deadlinePair(data,'ati','2025-26',DEFAULT_OFFICE);
+  assert.equal(pair[1].sourceName,'Immigration, Refugees and Citizenship Canada');
+  assert.deepEqual(pair.map(p => [p.all.onTime,p.all.closed]),[[167800,215029],[80785,145233]]);
+  assert.deepEqual(pair.map(p => [p.others.onTime,p.others.closed]),[[23453,36361],[23983,35300]]);
+  assert.equal(changeInPoints(pair,'all').toFixed(1),'-22.4');
+  assert.equal(changeInPoints(pair,'others').toFixed(1),'3.4');
+  assert.equal(pair[1].share,109933/145233);
+});

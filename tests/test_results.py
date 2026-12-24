@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from xml.etree import ElementTree as ET
 
+from scripts.build import snapshot_entry
 from scripts.build_results import BASE, PROFILES, build_results, profile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,8 +17,12 @@ class Histories(unittest.TestCase):
         self.temp = TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.out = Path(self.temp.name)
-        build_results(SNAPSHOT, self.out)
-        self.data = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
+        # Retain the 2024–25 regression cases independently of later releases.
+        self.latest = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
+        self.data = {**self.latest, "years": {k:v for k,v in self.latest["years"].items() if k <= "2024-25"}}
+        fixture = self.out / "historical.json"
+        fixture.write_text(json.dumps(self.data))
+        build_results(fixture, self.out)
 
     def page(self, path=""):
         return (self.out / "records" / path / "index.html").read_text(encoding="utf-8")
@@ -91,3 +96,22 @@ class Histories(unittest.TestCase):
         del years["2023-24"]
         with self.assertRaisesRegex(ValueError, "Review ATI figures"):
             profile(self.data, *PROFILES["esdc/"])
+
+    def test_reviewed_labels_keep_the_original_workbook_spelling(self):
+        for law in ("ati","privacy"):
+            report = self.latest["years"]["2025-26"][law]
+            labels = report["sourceNames"]
+            self.assertEqual(labels["National Defence"], "Department of National Defence")
+            self.assertEqual(labels["Immigration Refugees and Citizenship Canada"],
+                             "Immigration, Refugees and Citizenship Canada")
+            raw = [[labels.get(name,name),*counts] for name,*counts in report["rows"]]
+            self.assertEqual(snapshot_entry(raw,report["source"]), report)
+            with self.assertRaisesRegex(ValueError, "Ambiguous institution"):
+                snapshot_entry(raw + [["National Defence",0,0,0,0,0,0]],report["source"])
+        (self.out / "latest").mkdir()
+        latest = self.out / "release.json"
+        latest.write_text(json.dumps({**self.latest, "years":{k:v for k,v in self.latest["years"].items() if k <= "2025-26"}}))
+        build_results(latest, self.out / "latest")
+        page = (self.out / "latest/records/dnd/index.html").read_text()
+        self.assertIn("2025–26", page)
+        self.assertIn("1,240 of 2,617", page)
