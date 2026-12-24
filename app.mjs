@@ -1,3 +1,5 @@
+import { deadlinePanel } from './deadlines.mjs';
+import { deadlineTotals } from './deadline-model.mjs';
 import { showResearch } from './research.mjs';
 
 const get = (id) => document.getElementById(id);
@@ -11,6 +13,7 @@ const percentages = new Intl.NumberFormat('en-CA', { style: 'percent', maximumFr
 const names = { ati: 'Access to Information', privacy: 'Privacy' };
 const state = { data: null, selected: '', limit: 30 };
 const initial = new URLSearchParams(location.hash.slice(1));
+let deadlines;
 
 function cell(tag, value) {
   const element = document.createElement(tag);
@@ -51,6 +54,7 @@ function syncHash() {
   if (get('trace').value) params.set('trace',get('trace').value);
   if (initial.get('check') === '1' && get('trace').value === initial.get('trace')) params.set('check','1');
   if (get('view').value !== 'flow') params.set('view',get('view').value);
+  deadlines?.save(params);
   history.replaceState(null, '', '#' + params.toString());
 }
 
@@ -303,13 +307,12 @@ for(const example of ['backlog','volume']) get(example+'-example').onclick=()=>{
 
 function render() {
   if (!state.data) return;
+  deadlines?.draw();
   const snapshot = state.data.years[year.value][law.value];
   const rows = matches();
   get('clear').hidden = !search.value && scope.value === 'all' && sort.value === 'received';
   const sum = i => rows.some(r => r[i] !== null) ? rows.reduce((total, r) => total + (r[i] ?? 0), 0) : null;
-  const eligible = rows.filter(r => r[3] > 0 && r[6] !== null);
-  const onTime = eligible.reduce((total, r) => total + r[6], 0);
-  const closed = eligible.reduce((total, r) => total + r[3], 0);
+  const { onTime, closed } = deadlineTotals(rows);
   get('overview').replaceChildren(...[
     ['Received', count(sum(1))], ['Closed', count(sum(3))],
     ['Carried over', count(sum(4))], ['Within timeline', fmtRate(onTime, closed)]
@@ -402,7 +405,29 @@ try {
   search.value = initial.get('q') ?? '';
   const institution = initial.get('institution');
   if (['flow','backlog','timing'].includes(initial.get('view'))) get('view').value=initial.get('view');
+  deadlines = deadlinePanel({
+    data: state.data, law, year, initial, render, syncHash,
+    trace(name, period) {
+      year.value = period;
+      scope.value = 'all';
+      search.value = '';
+      sort.value = 'closed';
+      state.limit = 30;
+      state.selected = '';
+      get('profile').hidden = true;
+      get('view').value = 'timing';
+      render();
+      get('trace').value = name;
+      drawTrend();
+      syncHash();
+      get('trace').focus({preventScroll:true});
+      get('trace').scrollIntoView({block:'start'});
+    }
+  });
   render();
+  if (initial.get('focus') === 'deadlines' && !get('local-panel').hidden) {
+    requestAnimationFrame(() => get('deadlines').scrollIntoView());
+  }
   if (institution && Object.values(state.data.years).some(data => Object.values(data).some(s => s.rows.some(r => r[0] === institution)))) {
     state.selected = institution;
     profile();

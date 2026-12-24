@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Chart federal Access to Information and Privacy Act workloads by institution. Compare incoming requests, closures, overdue files and annual trends.">
+  <meta name="description" content="How often does Ottawa meet its deadlines for records requests? Compare federal access and privacy statistics with or without any department.">
   <title>Federal ATIP Request Statistics and Backlogs · CoolCode</title>
   <link rel="stylesheet" href="./style.css?v=folders">
-  <script type="module" src="./app.mjs?v=folders"></script>
+  <script type="module" src="./app.mjs?v=deadlines1"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="icon" href="./records/folder.svg" type="image/svg+xml">
 <link rel="canonical" href="https://coolcode.ca/atipmetrics/">
   <link rel="stylesheet" href="./explore.css?v=folders">
+  <link rel="stylesheet" href="./deadlines.css">
 </head>
 <body class="desk">
 <header class="masthead">
@@ -22,7 +23,7 @@
   <section class="intro">
     <div class="intro-copy">
       <h1>ATIP Metrics</h1>
-      <p>Trace federal access and privacy requests in Canada, or compare access requests with the UK.</p>
+      <p>When people ask Ottawa for records, how often do federal offices meet the deadline? Explore access to information and privacy (ATIP) requests, or compare Canada with the UK.</p>
     </div>
     <svg class="files" viewBox="0 0 395 206" role="presentation" aria-hidden="true" focusable="false">
       <defs>
@@ -69,6 +70,56 @@
     </nav>
     <div id="study" hidden><p role="status">Opening the historical records…</p></div>
     <div id="local-panel">
+  <section id="deadlines" hidden aria-labelledby="dl-title">
+    <div class="dl-tools">
+      <h2 id="dl-title">Can one office flip the trend?</h2>
+      <p>How often did Ottawa close requests on time? Try leaving out the immigration department (IRCC).</p>
+      <label>Request type
+        <select id="dl-act">
+          <option value="ati">Government records</option>
+          <option value="privacy">Personal information</option>
+        </select>
+      </label>
+      <label>Fiscal years · April to March<select id="dl-period"></select></label>
+      <label>Office to compare<select id="dl-office"></select></label>
+      <button type="button" id="dl-reset" class="link">Reset to IRCC</button>
+    </div>
+    <div class="dl-view">
+      <div id="dl-modes" role="group" aria-label="Whose closures should count?">
+        <button type="button" data-lens="all">All offices</button>
+        <button type="button" data-lens="others">Leave it out</button>
+        <button type="button" data-lens="only">Just this office</button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <h3 id="dl-label"></h3>
+        <div id="dl-charts"></div>
+        <div class="dl-key"><span><i class="met" aria-hidden="true"></i> On time</span><span><i class="late" aria-hidden="true"></i> Past deadline</span>
+          <span>1 folder ≈ 1% of closed files</span>
+        </div>
+        <p id="dl-result"></p>
+      </div>
+      <p class="dl-fine">Allowed extensions count. Files can come from earlier years. Closing a file doesn’t tell us whether the person got the records.</p>
+      <div class="dl-links">
+        <button id="dl-trace" type="button" class="link">Trace this office ↓</button>
+        <a id="dl-share">Link to this comparison</a>
+        <span id="dl-link-status" role="status"></span>
+      </div>
+    </div>
+    <div class="dl-context">
+      <h3 id="dl-share-label"></h3>
+      <div id="dl-volume"></div>
+      <p id="dl-why"></p>
+    </div>
+    <details class="dl-method">
+      <summary>Check the counts and open the original workbooks</summary>
+      <p id="dl-read"></p>
+      <div id="dl-sources"></div>
+      <p>On the first sheet, add the requests closed within the legislated timeline (6.1) and divide by the requests closed (1.1) for the same offices. We need both counts and at least one closure. The figures under the folders give the exact counts on time and closed. Each folder grid rounds to the nearest whole percent. Changes use unrounded rates.</p>
+      <ul id="dl-coverage"></ul>
+      <p>Each year uses its own reporting institutions. We match the exact names in the saved data. Setting one office aside changes the mix of requests. These totals alone cannot explain why a rate changed or tell you how long an individual request will take.</p>
+    </details>
+  </section>
+  <div class="dl-next"><h2>Explore the reports</h2><p>The year and request type follow the comparison. The search, order and scope below affect only these reports.</p></div>
   <form class="panel controls filters">
     <label class="find">Find an institution <input id="search" type="search" placeholder="e.g. Transport"></label>
     <label class="request-type">Request type

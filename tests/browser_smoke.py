@@ -17,6 +17,43 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, dir
         page = browser.new_page(viewport={"width": 390, "height": 844})
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
+        start = f"http://127.0.0.1:{server.server_port}/"
+        for width in [1200, 320, 390]:
+            page.set_viewport_size({"width":width,"height":844})
+            page.goto(start + "#law=ati&year=2024-25")
+            page.wait_for_selector("#dl-charts strong")
+            assert page.locator("#dl-charts strong").all_text_contents() == ["75.7%","78.0%"]
+            page.locator("#dl-modes [data-lens=others]").press("Enter")
+            assert page.locator("#dl-charts strong").all_text_contents() == ["69.9%","64.5%"]
+            assert page.locator(".dl-files .met").count() == 70 + 65
+            assert "fell by 5.4" in page.inner_text("#dl-result")
+            assert "rose by 2.3" in page.inner_text("#dl-result")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            assert page.locator("#dl-volume strong").all_text_contents() == ["81.1%","83.1%"]
+            page.click("#dl-share")
+            link = page.url
+            assert "lens=others&focus=deadlines" in link
+            page.goto("about:blank")
+            page.goto(link)
+            page.wait_for_selector("#dl-charts strong")
+            assert "64.5%" in page.inner_text("#dl-charts")
+            page.click(".dl-method summary")
+            assert page.locator("#dl-sources a[href$='.xlsx']").count() == 2
+            page.select_option("#dl-office","Canada Revenue Agency")
+            page.click("#dl-modes [data-lens=only]")
+            assert "Revenue" in page.inner_text("#dl-label")
+            page.click("#dl-trace")
+            assert page.input_value("#trace") == "Canada Revenue Agency"
+            assert page.input_value("#view") == "timing"
+            page.click("#dl-reset")
+            page.select_option("#dl-act","privacy")
+            assert page.input_value("#law") == "privacy"
+            assert "85.1%" in page.inner_text("#dl-charts")
+            page.select_option("#dl-period","2021-22")
+            assert page.input_value("#year") == "2021-22"
+            assert "No workbook" in page.inner_text("#dl-charts")
+            assert page.locator("#dl-sources a").count() == 1
+            page.goto("about:blank")
         page.goto(f"http://127.0.0.1:{server.server_port}/")
         page.click("#backlog-example")
         assert page.input_value("#scope") == "exclude-ircc"

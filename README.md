@@ -1,12 +1,30 @@
 # ATIP Metrics
 
 <!-- coolcode:guide -->
-Select “Check year-end totals” to compare the reported carryover with open requests plus receipts minus closures. Try Canada Revenue Agency in 2024–25 and compare its opening count with the previous close. Open its profile to compare both Acts and collect public disclosure citations for a request draft.
-Compare Canada & UK. Set aside IRCC or the UK National Archives to see how a single office changes the pattern across four reporting years.
-In the ESDC history, compare 63 more access requests closed than received in 2024–25 with a drop of 29 open requests between year-ends. The new workbook starts with 550 open, while the previous one ended with 516.
+How often did Ottawa close records requests on time? Compare 2023–24 with 2024–25 and choose “Leave it out” to see how Canada’s immigration department changes the answer.
+With all offices included, the share rose from 75.7% to 78.0%. Without Immigration, Refugees and Citizenship Canada (IRCC), it fell from 69.9% to 64.5%. Try another office or switch to personal information requests.
+Check the exact counts in Treasury Board’s workbooks, follow an office over time, or compare Canada with the UK.
 <!-- /coolcode:guide -->
 
 Compare federal institutions' reported Access to Information Act and Privacy Act request volumes, closures, timelines, and carryovers. The two laws stay separate and each institution page displays the available years. The table is searchable, sortable, linkable, and exportable as CSV.
+
+## Can one office flip the trend?
+
+[Leave out the immigration department](https://coolcode.ca/atipmetrics/#law=ati&year=2024-25&lens=others&focus=deadlines), then switch to **All offices** or **Just this office**. Of the federal government records requests closed in 2024–25, 83.1% were at IRCC. A busy office can change the direction of the overall trend because every closed request carries the same weight.
+
+| Access to Information Act | 2023–24 on time / closed | 2024–25 on time / closed |
+| --- | ---: | ---: |
+| All reporting institutions | 191,061 / 252,406 | 167,800 / 215,029 |
+| All except IRCC | 33,309 / 47,644 | 23,453 / 36,361 |
+| IRCC alone | 157,752 / 204,762 | 144,347 / 178,668 |
+
+Each grid represents 100% of the eligible closures for that fiscal year. A folder represents one percentage point rounded for display. The calculations divide the sum of on-time closures (worksheet section 6.1) by the sum of all closures (section 1.1) using the same offices. Rates appear to one decimal place. Percentage-point changes use unrounded rates. Office shares always use all eligible closures across the chosen Act, even with an office excluded from the grids.
+
+A valid rate requires a positive number closed and an on-time count between zero and that number. Expand the source notes for exclusions and the two original Treasury Board workbooks. Each year uses its own reporting institutions. The comparison keeps the two Acts separate, matches exact names from the snapshot and never skips an intervening fiscal year. Closed files can include earlier requests. Extensions count toward the deadline. These figures cannot show whether someone received the requested records or explain a change.
+
+The report filters and the comparison share the Act and end year. Search, scope and order apply to the reports below. **Trace this office** clears those filters, selects the most recent matching year of the pair and opens its on-time history. **Link to this comparison** gives the URL for the current pair, Act, office and selection. Earlier report links still work.
+
+Run `node --test tests/deadline.test.mjs` for the snapshot, denominator and missing-data checks. The Pages build runs these tests against the checked-in snapshot before the normal data refresh.
 
 ## Visual comparisons
 
