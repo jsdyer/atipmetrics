@@ -262,7 +262,7 @@ def profile(data, acronym, name, publisher):
       <p><a href="/atip/institutions/{publisher}/">Browse completed {acronym} access request summaries</a>
       to look for a record that has already been released. These summaries cover public releases and cannot be used
       to count all closed files or predict an individual response date.</p>
-      <p>Source · <a href="{escape(data['catalog'])}">Treasury Board of Canada Secretariat</a>, sections 1.1 and 6.1.
+      <p>Source · <a href="{escape(data['catalog'])}">Treasury Board of Canada Secretariat</a>, section 1.1 for closed requests, 4.6.1 for timely access closures and 3.6.1 for timely privacy closures.
       Snapshot prepared <time datetime="{escape(data['built'])}">{escape(data['built'])}</time>. Each XLSX link opens the annual workbook for that Act.</p>
       <p>Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.</p>
       <nav aria-label="Other institutions">Other histories · {peers} · <a href="../">Full directory</a></nav>
